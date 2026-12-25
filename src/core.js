@@ -6,6 +6,7 @@ import {World,KITS} from './world.js';
 import './pens3d.js';
 import {snd} from './sound.js';
 import {img,PH,page,urls} from './photos.js';
+gsap.ticker.lagSmoothing(0);
 export {gsap,KITS,snd,img,PH,page,urls,rid};
 export const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 export const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
