@@ -1,6 +1,6 @@
 export * from '../core.js';
 import * as C from '../core.js';
-import {take,shuf,pick,of,S,team,tell,tellAll,wait,ask,nap,show,snd,esc,pic,timer,tickTo,$,$$,gsap,score,bits,banner,cheer,face,fmt,by} from '../core.js';
+import {take,peek,mark,shuf,pick,of,S,team,tell,tellAll,wait,ask,nap,show,snd,esc,pic,timer,tickTo,$,$$,gsap,score,bits,banner,cheer,face,fmt,by} from '../core.js';
 export const G={};
 /* سؤال مفتوح: الفريق يجاوب بصوته، الخصم يقدر يعترض، نكشف الجواب، ونعطي النقاط */
 export const plate=(t,c='')=>`<span class="plate ${t?'b':'a'} ${c}"><i>${esc(team(t).n)}</i></span>`;

@@ -2,20 +2,22 @@
 const enc=new TextEncoder(),dec=new TextDecoder();
 const Q=new URLSearchParams(location.search);
 export const BROKER=Q.get('b')||'';
-const BROKERS=BROKER?BROKER.split(',').map(u=>[u]):[['wss://broker.emqx.io:8084/mqtt'],['wss://broker.hivemq.com:8884/mqtt'],['wss://test.mosquitto.org:8081/mqtt'],['wss://public.cloud.shiftr.io','public','public']];
+const ALL=[['wss://broker.emqx.io:8084/mqtt'],['wss://broker.hivemq.com:8884/mqtt'],['wss://test.mosquitto.org:8081/mqtt'],['wss://public.cloud.shiftr.io','public','public']];
+const BROKERS=/^[0-3]$/.test(BROKER)?[ALL[+BROKER]]:BROKER?BROKER.split(',').map(u=>[u]):ALL;
 const str=s=>{const b=enc.encode(s);return[b.length>>8,b.length&255,...b]};
 const pkt=(h,b)=>{let n=b.length,l=[];do{let x=n%128;n=n>>7;l.push(n?x|128:x)}while(n);const o=new Uint8Array(1+l.length+b.length);o[0]=h;o.set(l,1);o.set(b,1+l.length);return o};
 class Mq{ // وسيط واحد مع إعادة اتصال
  constructor([url,user,pass],topic,on,st){Object.assign(this,{url,user,pass,topic,on,st,ok:false,tries:0,dead:false});this.open()}
  open(){if(this.dead)return;clearTimeout(this.rt);let w;try{w=new WebSocket(this.url,'mqtt')}catch{return this.again()}this.w=w;w.binaryType='arraybuffer';this.buf=new Uint8Array(0);const to=setTimeout(()=>w.close(),9000);
   w.onopen=()=>{const id='drb'+Math.random().toString(36).slice(2,12);w.send(pkt(0x10,[...str('MQTT'),4,this.user?0xC2:2,0,30,...str(id),...(this.user?[...str(this.user),...str(this.pass)]:[])]))};
-  w.onmessage=e=>{const n=new Uint8Array(e.data),b=new Uint8Array(this.buf.length+n.length);b.set(this.buf);b.set(n,this.buf.length);let p=0;for(;;){if(b.length-p<2)break;let l=0,m=1,q=p+1,x;do{if(q>=b.length){x=-1;break}x=b[q++];l+=(x&127)*m;m*=128}while(x&128);if(x===-1||q+l>b.length)break;this.pk(b[p],b.subarray(q,q+l));p=q+l}this.buf=b.slice(p)};
+  w.onmessage=e=>{this.heard=Date.now();const n=new Uint8Array(e.data),b=new Uint8Array(this.buf.length+n.length);b.set(this.buf);b.set(n,this.buf.length);let p=0;for(;;){if(b.length-p<2)break;let l=0,m=1,q=p+1,x;do{if(q>=b.length){x=-1;break}x=b[q++];l+=(x&127)*m;m*=128}while(x&128);if(x===-1||q+l>b.length)break;this.pk(b[p],b.subarray(q,q+l));p=q+l}this.buf=b.slice(p)};
   w.onclose=w.onerror=()=>{clearTimeout(to);clearInterval(this.ka);if(this.w!==w)return;this.w=null;if(this.ok){this.ok=false;this.st()}this.again()};this.to=to}
  again(){if(this.dead)return;clearTimeout(this.rt);this.rt=setTimeout(()=>this.open(),Math.min(12000,600*1.7**this.tries++)+Math.random()*400)}
  pk(h,b){const t=h>>4;if(t===2){if(b[1])return this.w?.close();this.w.send(pkt(0x82,[0,1,...str(this.topic),0]))}
-  else if(t===9){clearTimeout(this.to);this.ok=true;this.tries=0;this.st();clearInterval(this.ka);this.ka=setInterval(()=>{try{this.w?.send(new Uint8Array([0xC0,0]))}catch{}},20000)}
+  else if(t===9){clearTimeout(this.to);this.ok=true;this.tries=0;this.st();clearInterval(this.ka);this.ka=setInterval(()=>{if(Date.now()-this.heard>48000)return this.cut();try{this.w?.send(new Uint8Array([0xC0,0]))}catch{}},20000)}
   else if(t===3){const n=b[0]<<8|b[1];this.on(b.slice(2+n))}}
  pub(topic,data){if(!this.ok||this.w?.readyState!==1)return false;const t=str(topic),b=new Uint8Array(t.length+data.length);b.set(t);b.set(data,t.length);try{this.w.send(pkt(0x30,b));return true}catch{return false}}
+ cut(){const w=this.w;if(!w)return;this.w=null;clearInterval(this.ka);try{w.onclose=w.onerror=w.onmessage=null;w.close()}catch{}if(this.ok){this.ok=false;this.st()}this.tries=0;this.open()}
  close(){this.dead=true;clearTimeout(this.rt);this.w?.close()}
  kick(){if(!this.ok&&!this.dead){this.tries=0;this.w?.close?.();if(!this.w)this.open()}}}
 const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
@@ -52,7 +54,7 @@ export class PhoneLink extends Link{
    else if(o.t==='q'){const now=Date.now(),r=now-o.d.c;if(o.d.s!==this.sid){this.best=1e9;this.sid=o.d.s}if(r<this.best+25){this.best=Math.min(this.best,r);this.off=o.d.h-(o.d.c+r/2)}this.rtt=r;this.lastQ=now}
    else if(o.t==='k')this.pend.delete(o.d);
    else if(o.t==='x')this.gone()}}
- async start(){await super.start();this.onst=(u,w)=>{if(u&&!w)this.ping()};this.iv=setInterval(()=>{this.ping();const now=Date.now();for(const[k,a]of this.pend)if(now-a.t>900){a.t=now;if(++a.c>9)this.pend.delete(k);else this.tx('a',a.m)}this.live(now-this.lastQ<8000)},2000);this.f=setInterval(()=>{const now=Date.now();for(const a of this.pend.values())if(now-a.t>900){a.t=now;a.c++;this.tx('a',a.m)}},450);return this}
+ async start(){await super.start();this.onst=(u,w)=>{if(u>w)this.ping()};document.addEventListener('visibilitychange',()=>{if(!document.hidden)this.ping()});this.iv=setInterval(()=>{this.ping();const now=Date.now();for(const[k,a]of this.pend)if(now-a.t>900){a.t=now;if(++a.c>9)this.pend.delete(k);else this.tx('a',a.m)}this.live(now-this.lastQ<8000);if(!document.hidden&&this.up&&now-Math.max(this.lastQ,this.cutAt||0)>9000){this.cutAt=now;this.m.forEach(x=>x.ok&&x.cut())}},2000);this.f=setInterval(()=>{const now=Date.now();for(const a of this.pend.values())if(now-a.t>900){a.t=now;a.c++;this.tx('a',a.m)}},450);return this}
  ping(){this.tx('p',{c:Date.now(),v:this.v,s:this.sid,me:this.me})}
  join(me){this.me=me;this.tx('j',me)}
  send(d){const k=++this.k,m={k,v:this.v,d};this.pend.set(k,{t:Date.now(),c:0,m});this.tx('a',m)}

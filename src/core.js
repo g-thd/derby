@@ -5,8 +5,8 @@ import {QR} from './qr.js';
 import {World,KITS} from './world.js';
 import './pens3d.js';
 import {snd} from './sound.js';
-import {img,PH,page} from './photos.js';
-export {gsap,KITS,snd,img,PH,page,rid};
+import {img,PH,page,urls} from './photos.js';
+export {gsap,KITS,snd,img,PH,page,urls,rid};
 export const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 export const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 export const rnd=n=>Math.floor(Math.random()*n),pick=a=>a[rnd(a.length)],shuf=a=>{a=[...a];for(let i=a.length;i>1;){const j=rnd(i--);[a[i],a[j]]=[a[j],a[i]]}return a},cl=(x,a,b)=>Math.min(b,Math.max(a,x)),fmt=n=>Number(n).toLocaleString('en-US'),idx=n=>Array.from({length:n},(_,i)=>i);
@@ -17,11 +17,13 @@ export const S=(()=>{try{const s=JSON.parse(localStorage[KEY]);if(s?.code&&s.tea
 export const save=()=>{try{localStorage[KEY]=JSON.stringify(S)}catch{}};
 export const kit=t=>KITS[S.teams[t].kit],team=t=>S.teams[t],by=id=>S.players.find(p=>p.id===id),of=t=>S.players.filter(p=>p.t===t);
 export const take=(key,items,n=1,id=x=>x)=>{const u=new Set(S.used[key]||[]);let L=items.map((x,i)=>[x,String(id(x,i))]),f=L.filter(x=>!u.has(x[1]));if(f.length<n){const keep=new Set(L.map(x=>x[1]));S.used[key]=[...u].filter(x=>!keep.has(x));f=L}const r=shuf(f).slice(0,n);S.used[key]=[...(S.used[key]||[]),...r.map(x=>x[1])];save();return r.map(x=>x[0])};
+export const peek=(key,items,n,id)=>{const u=new Set(S.used[key]||[]);const f=shuf(items.filter(x=>!u.has(String(id(x))))),r=shuf(items.filter(x=>u.has(String(id(x)))));return[...f,...r].slice(0,n)};
+export const mark=(key,v)=>{const a=(S.used[key]||[]).filter(x=>x!==String(v));a.push(String(v));S.used[key]=a.slice(-400);save()};
 export function paint(){const r=document.documentElement.style;['A','B'].forEach((k,t)=>{const q=kit(t);r.setProperty('--'+k,q.c1);r.setProperty('--'+k+'2',q.pat==='pin'?'#c9ced6':q.c2);r.setProperty('--'+k+'f',q.pat==='pin'||q.id===2?q.c3:q.c3==='#f2b705'?q.c3:'#fff');r.setProperty('--'+k+'l',q.led)});W?.bowl&&W.colors(kit(0),kit(1))}
 /* ---------- الواجهة ---------- */
 export const stage=$('#stage'),hud=$('#hud'),fx=$('#fx');
 export const face=(p,c='')=>`<span class="face ${c}" style="--c:var(--${p.t?'B':'A'})"><img src="assets/f${p.face}.webp" alt=""></span>`;
-export const pic=(k,c='',w=960)=>k?.startsWith('f:')?`<span class="ph flag ${c}"><img src="assets/fl/${k.slice(2)}.svg" alt=""></span>`:k?.startsWith('s:')?shirt(k,c):`<span class="ph ${c}"><img src="${img(k,w)}" alt="" referrerpolicy="no-referrer" onerror="this.closest('.ph').classList.add('bad')"></span>`;
+export const pic=(k,c='',w=960)=>k?.startsWith('f:')?`<span class="ph flag ${c}"><img src="assets/fl/${k.slice(2)}.svg" alt=""></span>`:k?.startsWith('s:')?shirt(k,c):`<span class="ph ${c}"><img src="${img(k,w)}" data-k="${k}" data-w="${w}" alt="" onerror="PX(this)"></span>`;
 export function shirt(k,c=''){const[,f,n]=k.split(':');return`<span class="ph shirt ${c}" style="background-image:url(assets/fl/${f}.svg)"><svg viewBox="0 0 200 200"><path d="M62 22 82 14q18 16 36 0l20 8 44 34-24 34-20-12v104q-38 10-76 0V78L42 90 18 56z" fill="#f6f7f9" stroke="#0b0d12" stroke-width="3" stroke-linejoin="round"/><path d="M82 14q18 16 36 0l4 2q-22 22-44 0z" fill="#0b0d12"/><path d="M62 182q38 10 76 0v-8q-38 10-76 0z" fill="#0b0d12" opacity=".14"/><text x="100" y="138" text-anchor="middle" font-size="${n.length>1?66:78}" font-weight="900" fill="#0b0d12">${n}</text></svg></span>`}
 export function qr(text,c=''){const q=QR(text,3);return`<span class="qr ${c}"><svg viewBox="0 0 ${q.n} ${q.n}" shape-rendering="crispEdges"><path d="${q.path}"/></svg></span>`}
 const base=location.origin+location.pathname.replace(/index\.html$/,'');
@@ -51,6 +53,7 @@ export const hooks={};
 document.addEventListener('click',e=>{snd.unlock();const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const d={a:b.dataset.a,v:b.dataset.v,el:b};snd.tap();if(hooks[d.a])return hooks[d.a](d);const c=top();c?.o.on(null,d,c.done)});
 document.addEventListener('keydown',e=>{if(e.target.matches('input'))return;if(e.key===' '||e.key==='Enter'){const b=$('#stage .pri:not(:disabled)')||$('#fx .pri');if(b){e.preventDefault();b.click()}}});
 hooks.snd=()=>{const o=snd.toggle(),b=$('#sndb');if(b)b.textContent=o?'الصوت شغال':'الصوت مقفل'};
+hooks.copy=d=>{const t=link(S.code);const ok=()=>{d.el.textContent='انتسخ، الصقه بالدس';setTimeout(()=>{if(d.el.isConnected)d.el.textContent='انسخ الرابط لأخوياك'},2500)};navigator.clipboard?.writeText(t).then(ok,()=>prompt('انسخ الرابط',t))};
 hooks.full=()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.().catch(()=>{})};
 /* ---------- الجوالات ---------- */
 export const L=new HostLink(S.code);
@@ -65,10 +68,10 @@ L.act=(id,d)=>{const p=by(id);if(!p||!d)return;if(hooks['p_'+d.a])return hooks['
 export let W=null;export const P3={};
 export const V={mode:'3d',tags:[],frame:null};
 const cvs=$('#gl');
-export async function world(prog){const u=new URLSearchParams(location.search).get('q');if(u==='off'){document.body.classList.add('no3d');return}let q=u||(navigator.hardwareConcurrency<4?'mid':'high');
+export async function world(prog){const u=new URLSearchParams(location.search).get('q');if(u==='off'){document.body.classList.add('no3d');return}let q=u||localStorage.derbyQ||(navigator.hardwareConcurrency<4?'mid':'high');
  try{W=new World(cvs,{q});await W.load(prog)}catch(e){console.warn('3d',e);W=null;document.body.classList.add('no3d');return}
  paint();let last=performance.now(),acc=0,n=0,t0=last,skip=0;const loop=now=>{requestAnimationFrame(loop);let dt=(now-last)/1000;if(document.hidden){last=now;return}if(V.mode==='2d'&&dt<.045)return;last=now;dt=Math.min(dt,.4);while(dt>.0005){const q=Math.min(dt,.05);W.tick(q);dt-=q}W.draw();V.frame?.();for(const t of V.tags)place(t);
-  if(V.mode==='3d'&&!u){n++;if(now-t0>2600){const f=n/((now-t0)/1000);n=0;t0=now;if(f<38&&W.res>.55&&skip++>0){W.res=Math.max(.55,W.res-.18);W.size()}}}else{n=0;t0=now}};requestAnimationFrame(loop);
+  if(V.mode==='3d'&&!u){n++;if(now-t0>2600){const f=n/((now-t0)/1000);n=0;t0=now;if(f<38&&skip++>0){if(W.res>.55){W.res=Math.max(.55,W.res-.18);W.size()}else if(f<26)try{localStorage.derbyQ=localStorage.derbyQ==='mid'?'low':'mid'}catch{}}}}else{n=0;t0=now}};requestAnimationFrame(loop);
  new ResizeObserver(()=>W.size()).observe(cvs)}
 function place(t){const b=t.p.bones?.Head||t.p.bones?.head;if(!b)return;const v=b.getWorldPosition(t.v??=W.pos.clone());v.y+=.42;const q=W.project(v);t.el.style.transform=`translate(${q.x}px,${q.y}px) translate(-50%,-100%)`;t.el.style.opacity=q.on&&t.p.g.visible?1:0}
 export const p3=(p,gk)=>{if(!W)return null;const id=p.id+(gk?'g':'k'),sig=[p.n,p.num,p.face,gk?0:S.teams[p.t].kit,gk&&S.teams[p.t].kit].join();let o=P3[id];const l=LOOKS[p.face]||LOOKS[0],d={name:p.n,num:gk?1:p.num,kit:kit(p.t),skin:l.s,hair:l.h,tone:l.t,gk:gk?(S.teams[p.t].kit===2||S.teams[p.t].kit===5?2:1):0};if(!o){o=P3[id]=W.player(d);o.sig=sig}else if(o.sig!==sig){W.dress(o,d);o.sig=sig}return o};
