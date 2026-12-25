@@ -90,5 +90,5 @@ export class World{
  lineup(list){ // صف اللاعبين في الملعب
   this.scale=1;this.amt=.8;this.focus(0,9,10);const n=list.length,X=i=>(i-(n-1)/2)*(n>4?1.22:1.42),Z=i=>9+Math.abs(i-(n-1)/2)*-.34;list.forEach((p,i)=>{p.tx=X(i);p.tz=Z(i);if(!p.on){p.on=1;p.g.position.set(p.tx*1.9,0,p.tz-7.5);p.play('walk',{fade:0});p.walk=1}else if(Math.hypot(p.g.position.x-p.tx,p.g.position.z-p.tz)>.15&&!p.walk){p.walk=1;p.play('walk')}});
   this.sim=d=>{for(const p of list){if(!p.walk)continue;const dx=p.tx-p.g.position.x,dz=p.tz-p.g.position.z,L=Math.hypot(dx,dz);if(L<.06){p.walk=0;p.g.rotation.y=0;p.play('idle',{at:Math.random()*3,fade:.35});this.on('arrive',p);continue}const v=Math.min(L,1.85*d);p.g.position.x+=dx/L*v;p.g.position.z+=dz/L*v;const a=Math.atan2(dx,dz),c=p.g.rotation.y;p.g.rotation.y=c+Math.atan2(Math.sin((L>.5?a:0)-c),Math.cos((L>.5?a:0)-c))*(1-Math.exp(-d*7))}};
-  const t0=this.t;this.shot=()=>{const t=this.t-t0,w=Math.max(3.2,n*1.0);this.pos.set(Math.sin(t*.13)*1.5,1.42+Math.sin(t*.1)*.12,9.6+w*1.12);this.look.set(Math.sin(t*.13)*.22,1.16,8.6);this.fov=34}}
+  const t0=this.t;this.shot=()=>{const t=this.t-t0,w=n>4?n*1.36:Math.max(3.2,n);this.pos.set(Math.sin(t*.13)*1.5,1.42+Math.sin(t*.1)*.12,9.6+w*1.12);this.look.set(Math.sin(t*.13)*.22,1.16,8.6);this.fov=34}}
 }
