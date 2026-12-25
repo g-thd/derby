@@ -2,8 +2,8 @@
 const enc=new TextEncoder(),dec=new TextDecoder();
 const Q=new URLSearchParams(location.search);
 export const BROKER=Q.get('b')||'';
-const ALL=[['wss://broker.emqx.io:8084/mqtt'],['wss://broker.hivemq.com:8884/mqtt'],['wss://test.mosquitto.org:8081/mqtt'],['wss://public.cloud.shiftr.io','public','public']];
-const BROKERS=/^[0-3]$/.test(BROKER)?[ALL[+BROKER]]:BROKER?BROKER.split(',').map(u=>[u]):ALL;
+const ALL=[['wss://broker.emqx.io:8084/mqtt'],['wss://broker.hivemq.com:8884/mqtt'],['wss://test.mosquitto.org:8081/mqtt'],['wss://public.cloud.shiftr.io','public','public'],['wss://mqtt.eclipseprojects.io/mqtt']];
+const BROKERS=/^[0-4]$/.test(BROKER)?[ALL[+BROKER]]:BROKER?BROKER.split(',').map(u=>[u]):ALL;
 const str=s=>{const b=enc.encode(s);return[b.length>>8,b.length&255,...b]};
 const pkt=(h,b)=>{let n=b.length,l=[];do{let x=n%128;n=n>>7;l.push(n?x|128:x)}while(n);const o=new Uint8Array(1+l.length+b.length);o[0]=h;o.set(l,1);o.set(b,1+l.length);return o};
 class Mq{ // وسيط واحد مع إعادة اتصال
