@@ -35,11 +35,11 @@ export function blades(Q){ // عشب حقيقي قريب من الكاميرا
  const n=Q.blades,b=new THREE.BufferGeometry();b.setAttribute('position',new THREE.BufferAttribute(new Float32Array([-.5,0,0,.5,0,0,-.32,.55,0,.32,.55,0,0,1,0]),3));b.setIndex([0,1,2,2,1,3,2,3,4]);
  const g=new THREE.InstancedBufferGeometry();g.index=b.index;g.setAttribute('position',b.attributes.position);const a=new Float32Array(n*4);for(let i=0;i<n;i++){a[i*4]=rnd(-1,1);a[i*4+1]=rnd(-1,1);a[i*4+2]=rnd(PI);a[i*4+3]=rnd()}g.setAttribute('a',new THREE.InstancedBufferAttribute(a,4));g.instanceCount=n;
  const u={uC:{value:new THREE.Vector2(0,11)},uR:{value:7},uT:{value:0},uL:{value:1}};
- const m=new THREE.ShaderMaterial({uniforms:u,side:THREE.DoubleSide,vertexShader:`attribute vec4 a;uniform vec2 uC;uniform float uR,uT;varying vec2 vP;varying float vH;varying vec3 vN;varying float vF;
-  void main(){vec2 p=uC+mod(a.xy*uR+uR-uC,2.*uR)-uR;float d=length(p-uC)/uR;vF=smoothstep(1.,.72,d);float h=(.022+.020*a.w)*vF;float c=cos(a.z),s=sin(a.z);float w=.0052+.0022*a.w;
+ const m=new THREE.ShaderMaterial({uniforms:u,side:THREE.DoubleSide,vertexShader:`attribute vec4 a;uniform vec2 uC;uniform float uR,uT;varying vec2 vP;varying float vH;varying vec3 vN;varying float vF;varying float vQ;
+  void main(){vec2 p=uC+mod(a.xy*uR+uR-uC,2.*uR)-uR;float d=length(p-uC)/uR,cd=distance(cameraPosition,vec3(p.x,0.,p.y));vQ=smoothstep(3.5,10.,cd);vF=smoothstep(1.,.72,d)*(1.-smoothstep(9.,14.,cd));float h=(.022+.020*a.w)*vF;float c=cos(a.z),s=sin(a.z);float w=.0052+.0022*a.w;
   float bend=(.35+.9*fract(a.w*7.))*h;float wind=sin(uT*1.7+p.x*1.3+p.y*.9)*.0035;vec3 q=vec3(position.x*w*c,position.y*h,position.x*w*s);q.x+=(-s*bend+wind)*position.y*position.y;q.z+=(c*bend)*position.y*position.y;
   vP=p;vH=position.y;vN=normalize(vec3(-s,.9,c));gl_Position=projectionMatrix*viewMatrix*vec4(p.x+q.x,q.y,p.y+q.z,1.);}`,
-  fragmentShader:LINES+`uniform float uL;varying vec2 vP;varying float vH;varying vec3 vN;varying float vF;void main(){if(vF<.03)discard;vec3 c=turf(vP)*(.62+1.05*vH);float ln=1.-smoothstep(.05,.062,lines(vP));c=mix(c,vec3(.78,.82,.78)*(.55+.6*vH),ln*.9);gl_FragColor=vec4(c*uL,1.);}`});
+  fragmentShader:LINES+`uniform float uL;varying vec2 vP;varying float vH;varying vec3 vN;varying float vF;varying float vQ;void main(){if(vF<.03)discard;vec3 c=turf(vP)*mix(.62+1.05*vH,1.+.12*vH,vQ);float ln=1.-smoothstep(.05,.062,lines(vP));c=mix(c,vec3(.78,.82,.78)*(.55+.6*vH),ln*.9);gl_FragColor=vec4(c*uL,1.);}`});
  const o=new THREE.Mesh(g,m);o.frustumCulled=false;o.userData.u=u;return o}
 
 export function goal(){

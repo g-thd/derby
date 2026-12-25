@@ -83,12 +83,14 @@ export class World{
   const u=this.bowl.userData.u;u.uT.value=T;this.ex=mix(this.ex??.25,this.exT??.25,1-Math.exp(-dt*1.6));u.uEx.value=this.ex;u.uSad.value=mix(u.uSad.value,this.sadT||0,1-Math.exp(-dt*2));if(this.wave>=0){this.wave+=dt*.085;u.uW.value=this.wave%1;if(this.wave>1.4)this.wave=-1}else u.uW.value=-1;
   this.bl.userData.u.uT.value=T;this.rain.userData.u.uT.value+=d;this.conf.userData.u.uT.value+=d;const n=this.goal.userData.u;n.uTm.value+=d;n.uW.value=T;n.uA.value*=Math.exp(-d*1.15);this.boards.userData.L.forEach((t,i)=>t.offset.x+=dt*.012);this.bowl.userData.rt.offset.x+=dt*.004;this.gr.uniforms.uT.value=T;this.gr.uniforms.uF.value*=Math.exp(-dt*7);this.gr.uniforms.uR.value*=Math.exp(-dt*4)}
  draw(){this.cmp.render()}
+ // كم تاخذ اللقطة من كرت الشاشة فعليًا (نقرأ بكسل عشان ننتظره يخلص)
+ cost(n=5){const g=this.r.getContext(),b=new Uint8Array(4),a=[];for(let i=0;i<n;i++){const t=performance.now();this.cmp.render();g.readPixels(0,0,1,1,g.RGBA,g.UNSIGNED_BYTE,b);a.push(performance.now()-t)}return a.sort((x,y)=>x-y)[n>>1]}
  flash(k=1){this.gr.uniforms.uF.value=k}
  party(x,z,k=[ '#ffd36b','#ffffff','#e0142c'],s=1){const u=this.conf.userData.u;u.uT.value=0;u.uC.value.set(x,0,z);u.uS.value=s;u.c1.value.set(k[0]);u.c2.value.set(k[1]);u.c3.value.set(k[2])}
  // لقطات عامة
  orbit(){this.scale=1;this.amt=.6;this.focus(0,8,16);const t0=this.t;this.shot=()=>{const t=(this.t-t0)*.045+.35;this.pos.set(Math.sin(t)*24,7.5+Math.sin(t*.8)*2,18+Math.cos(t)*13);this.look.set(Math.sin(t+2)*3,4.2,8);this.fov=44}}
  lineup(list){ // صف اللاعبين في الملعب
-  this.scale=1;this.amt=.8;this.focus(0,9,10);const n=list.length,X=i=>(i-(n-1)/2)*(n>4?1.22:1.42),Z=i=>9+Math.abs(i-(n-1)/2)*-.34;list.forEach((p,i)=>{p.tx=X(i);p.tz=Z(i);if(!p.on){p.on=1;p.g.position.set(p.tx*1.9,0,p.tz-7.5);p.play('walk',{fade:0});p.walk=1}else if(Math.hypot(p.g.position.x-p.tx,p.g.position.z-p.tz)>.15&&!p.walk){p.walk=1;p.play('walk')}});
+  this.scale=1;this.amt=.8;this.focus(0,9,10);const n=list.length,X=i=>(i-(n-1)/2)*(n>3?1.16:1.42),Z=i=>9+Math.abs(i-(n-1)/2)*-.34;list.forEach((p,i)=>{p.tx=X(i);p.tz=Z(i);if(!p.on){p.on=1;p.g.position.set(p.tx*1.9,0,p.tz-7.5);p.play('walk',{fade:0});p.walk=1}else if(Math.hypot(p.g.position.x-p.tx,p.g.position.z-p.tz)>.15&&!p.walk){p.walk=1;p.play('walk')}});
   this.sim=d=>{for(const p of list){if(!p.walk)continue;const dx=p.tx-p.g.position.x,dz=p.tz-p.g.position.z,L=Math.hypot(dx,dz);if(L<.06){p.walk=0;p.g.rotation.y=0;p.play('idle',{at:Math.random()*3,fade:.35});this.on('arrive',p);continue}const v=Math.min(L,1.85*d);p.g.position.x+=dx/L*v;p.g.position.z+=dz/L*v;const a=Math.atan2(dx,dz),c=p.g.rotation.y;p.g.rotation.y=c+Math.atan2(Math.sin((L>.5?a:0)-c),Math.cos((L>.5?a:0)-c))*(1-Math.exp(-d*7))}};
-  const t0=this.t;this.shot=()=>{const t=this.t-t0,w=n>4?n*1.36:Math.max(3.2,n);this.pos.set(Math.sin(t*.13)*1.5,1.42+Math.sin(t*.1)*.12,9.6+w*1.12);this.look.set(Math.sin(t*.13)*.22,1.16,8.6);this.fov=34}}
+  const t0=this.t,S=(n-1)*(n>3?1.16:1.42)+1.05;this.shot=()=>{const t=this.t-t0,D=Math.max(4.4,S/((this.shift?.64:.9)*.611*this.c.aspect));this.pos.set(Math.sin(t*.13)*1.3,1.42+Math.sin(t*.1)*.12,8.7+D);this.look.set(Math.sin(t*.13)*.2,1.12,8.6);this.fov=34}}
 }
