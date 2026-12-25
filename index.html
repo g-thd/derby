@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>تحدي الديربي</title>
+<meta name="description" content="ليلة ألعاب كاملة: شاشة وحدة، والتحكم من جوالاتكم بدون تطبيق.">
+<meta name="theme-color" content="#07090d">
+<meta property="og:title" content="تحدي الديربي"><meta property="og:description" content="ركلات ترجيح، لوحة تحدي، ولا كلمة، وألعاب ثانية. ادخل من جوالك بدون تطبيق."><meta property="og:type" content="website"><meta property="og:image" content="https://g-thd.github.io/derby/assets/og.jpg">
+<link rel="icon" href="assets/icon.svg">
+<link rel="preload" href="assets/alex-ar.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Alexandria;src:url(assets/alex-ar.woff2) format('woff2');font-weight:100 900;font-display:block;unicode-range:U+0600-06FF,U+0750-077F,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FEFC}
+@font-face{font-family:Alexandria;src:url(assets/alex-la.woff2) format('woff2');font-weight:100 900;font-display:block}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html{background:#07090d;color:#fff;height:100%}
+body{font-family:Alexandria,Tahoma,sans-serif;height:100%;overflow:hidden}
+#load{position:fixed;inset:0;z-index:99;display:grid;place-content:center;justify-items:center;gap:22px;background:#07090d}
+#load b{font-size:clamp(34px,6vw,84px);font-weight:900;line-height:1.1}
+#load span{width:min(60vw,340px);height:6px;background:#1c212c;transform:skewX(-12deg);overflow:hidden}
+#load i{display:block;height:100%;background:#fff;transform:scaleX(.04);transform-origin:100% 50%;transition:transform .25s}
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas><div id="shade"></div><div id="hud"></div><main id="stage"></main><div id="fx"></div><div id="wipe"><i></i><i></i><i></i></div>
+<div id="load"><b>تحدي الديربي</b><span><i></i></span></div>
+<script>
+(function(){var h=location.hash.slice(1),app=/^w[a-z0-9]+$/.test(h)||/^\d{5}$/.test(h)?'phone':h==='tv'?'host':(Math.min(innerWidth,innerHeight)<620&&matchMedia('(pointer:coarse)').matches)?'phone':'host',v='c37a895f';
+document.documentElement.className=app;var l=document.createElement('link');l.rel='stylesheet';l.href=app+'.css?'+v;document.head.append(l);var s=document.createElement('script');s.src=app+'.js?'+v;l.onload=l.onerror=function(){document.body.append(s)};addEventListener('hashchange',function(){location.reload()})})();
+</script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+export * from '../core.js';
+import * as C from '../core.js';
+import {take,shuf,pick,of,S,team,tell,tellAll,wait,ask,nap,show,snd,esc,pic,timer,tickTo,$,$$,gsap,score,bits,banner,cheer,face,fmt,by} from '../core.js';
+export const G={};
+/* سؤال مفتوح: الفريق يجاوب بصوته، الخصم يقدر يعترض، نكشف الجواب، ونعطي النقاط */
+export const plate=(t,c='')=>`<span class="plate ${t?'b':'a'} ${c}"><i>${esc(team(t).n)}</i></span>`;
+export async function verdict(o){ // {t: الفريق اللي جاوب, a: الجواب, pts, html, steal, pic}
+ const own=o.t,oth=1-own;let st=0;$('.q>.tmr',C.stage)?.remove();const F=$('.foot',C.stage);
+ if(o.steal!==false){F.innerHTML=`<div class="rowx"><span class="say">${plate(own)} جاوبوا. <b>${esc(team(oth).n)}</b> عندكم جواب غيره؟</span>${timer('sm')}<button data-a="rev" class="pri">اكشف الجواب</button></div>`;
+  tellAll(p=>p.t===oth?{k:'btns',title:'عندكم جواب ثاني؟',sub:'قولوه بالمايك إذا اعترضتوا',btns:[{id:'steal',t:'إيه، عندنا جواب',c:'pri'}],end:Date.now()+9000}:wait('جاوبتوا','ننتظر الخصم'));
+  await ask({t:9,beep:3,tick:tickTo($('.tmr',F)),bot:p=>null,on(p,d,done){if(d.a==='rev')done();if(d.a==='steal'&&p?.t===oth&&!st){st=1;snd.buzz(oth);$('.say',F).innerHTML=`${plate(oth)} عندهم جواب ثاني! اسمعوه وبعدين اكشفوا.`;tellAll(q=>q.t===oth?wait('قولوا جوابكم','بالمايك'):wait('الخصم اعترض','اسمعوا جوابهم'))}}});if(st&&$('.say',F))await ask({t:12,on(p,d,done){if(d.a==='rev')done()}})}
+ snd.drum(9,.8);F.innerHTML='';await nap(.75);snd.hit();const A=document.createElement('div');A.className='ans';A.innerHTML=`<em>الجواب</em><b>${esc(o.a)}</b>`;($('.qbox',C.stage)||C.stage).append(A);gsap.from(A,{scaleX:0,duration:.4,ease:'power4.out'});gsap.from($('b',A),{opacity:0,y:24,delay:.2,duration:.35});
+ F.innerHTML=`<div class="rowx"><span class="say">مين جاوبها صح؟</span><button data-a="w" data-v="${own}" class="tb ${own?'b':'a'}">${esc(team(own).n)}</button><button data-a="w" data-v="${oth}" class="tb ${oth?'b':'a'}">${esc(team(oth).n)}</button><button data-a="w" data-v="-1" class="tb n">محد</button></div>`;
+ tellAll(wait(o.a,'هذا الجواب'));return ask({on(p,d,done){if(!p&&d.a==='w')done(+d.v)}})}
+/* زر الأسرع: نحسب وقت الضغطة من ساعة الجوال نفسه */
+export async function buzzers(o){ // {t, only, tick, host, pts}
+ const L=[];tellAll(p=>o.ban?.includes(p.t)?wait('استنى','دور الخصم'):o.only!=null&&p.t!==o.only?wait('دور الخصم','ركّز'):{k:'buzz',sub:o.sub||''});
+ return ask({t:o.t,beep:o.beep??0,tick:o.tick,botAt:o.botAt||4000,bot:o.nobot?null:p=>o.ban?.includes(p.t)||Math.random()<.5?null:{a:'buzz',at:Date.now()},on(p,d,done){if(o.on?.(p,d,done))return;if(d.a==='buzz'&&p&&!o.ban?.includes(p.t)&&(o.only==null||p.t===o.only)){L.push([Math.min(Date.now(),+d.at||Date.now()),p]);if(L.length===1)setTimeout(()=>{L.sort((a,b)=>a[0]-b[0]);const w=L[0][1];snd.buzz(w.t);tellAll(q=>q===w?{k:'buzz',st:'won'}:q.t===w.t?{k:'buzz',st:'mate',by:w.n}:{k:'buzz',st:'lost',by:w.n});done(w)},260)}else if(d.a==='tbuzz'&&!p)done({t:+d.v,n:team(+d.v).n,host:1})}})}
