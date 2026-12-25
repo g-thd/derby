@@ -1,16 +1,11 @@
 // لوحة التحدي + خلية الحروف
-import {$,$$,S,snd,gsap,esc,rnd,pick,of,team,kit,ask,nap,tell,tellAll,wait,banner,bug,score,show,face,timer,tickTo,shuf,take,pic,plate,verdict,buzzers,cheer,bits,fmt,stage} from './kit.js';
+import {$,$$,S,snd,gsap,esc,rnd,pick,of,team,kit,ask,nap,tell,tellAll,wait,banner,bug,score,show,face,timer,tickTo,shuf,take,pic,plate,pickCats,verdict,buzzers,cheer,bits,fmt,stage} from './kit.js';
 import {BANK,LET} from '../bank.js';
 const VAL=[200,400,600];
 const CARD={opts:['خيارات','تطلع لكم أربع خيارات، والنقاط تنزل للنص'],x2:['الدبل','النقاط تتضاعف. فعّلها قبل ما تشوف السؤال'],trap:['الحفرة','إذا جاوبتوا صح، ينخصم من الخصم نفس العدد']};
 export const board={id:'board',n:'لوحة التحدي',d:'لكل فريق عموده: 200 و400 و600',cv:'board',rules:['لكل فريق أسئلته لحاله بنفس القسم: 200 و400 و600 لكم، ومثلها لهم.','قولوا الجواب بالمايك. إذا الخصم عنده جواب ثاني يعترض من جواله، ومن جوابه صح ياخذ النقاط.','ثلاث بطاقات قوة لكل فريق: خيارات، والدبل، والحفرة. وبين المربعات واحد ذهبي لكل فريق.'],opts:[{k:'bn',n:'عدد الأقسام',v:[4,5,6],d:6},{k:'bt',n:'وقت السؤال',v:[30,45,60],d:45,u:'ث'}],
  async run(){const n=S.opt.bn||6,T=S.opt.bt||45,sc=[0,0],pw=[{opts:1,x2:1,trap:1},{opts:1,x2:1,trap:1}];bug({t:this.n,s:sc});
-  // اختيار الأقسام: كل فريق يختار نصها
-  const cats=[];const pool=shuf(BANK.map((c,i)=>i)).slice(0,12);let turn=rnd(2);
-  const pickScr=()=>show(`<div class="catpick"><h2 data-in>اختاروا الأقسام</h2><p class="sub" id="cs"></p><div class="cg">${pool.map((i,k)=>`<button class="cat" data-a="c" data-v="${i}" data-in>${pic(BANK[i][1],'',500)}<b>${esc(BANK[i][0])}</b></button>`).join('')}</div></div>`);pickScr();
-  while(cats.length<n){$('#cs').innerHTML=`${plate(turn)} يختار قسم (${cats.length+1} من ${n})`;tellAll(p=>p.t===turn?{k:'list',title:'اختاروا قسم',items:pool.filter(i=>!cats.includes(i)).map(i=>({id:i,t:BANK[i][0],p:BANK[i][1]}))}:wait(`${team(turn).n} يختارون`,'دوركم بعدهم'));
-   const v=await ask({t:25,beep:5,bot:p=>p.t===turn?{a:'pick',v:pick(pool.filter(i=>!cats.includes(i)))}:null,on(p,d,done){if((d.a==='c'&&!p||d.a==='pick'&&p?.t===turn)&&!cats.includes(+d.v)&&pool.includes(+d.v))done(+d.v)},end:()=>pick(pool.filter(i=>!cats.includes(i)))});cats.push(v);snd.lock();const b=$(`.cat[data-v="${v}"]`);b.disabled=true;b.classList.add(turn?'b':'a','on');turn=1-turn}
-  await nap(.7);
+  let turn=rnd(2);const cats=await pickCats(n,turn);
   // أسئلة كل خانة
   const cell={};for(const c of cats)for(let l=1;l<4;l++){const q=take('bank',BANK[c][2].map((q,i)=>({q,id:c+'.'+i})).filter(x=>x.q[0]===l),2,x=>BANK[c][0]+x.q[1]+x.q[2]);[0,1].forEach(t=>cell[`${c}.${t}.${l}`]={q:(q[t]||q[0]).q,c,t,l,gold:0,used:0})}
   [0,1].forEach(t=>pick(Object.values(cell).filter(x=>x.t===t&&x.l>1)).gold=1);

@@ -120,3 +120,5 @@ button.tb{background:var(--c);color:var(--f);font-size:1.45rem;padding:.95rem 2.
 
 .qbg{position:absolute;inset:0;overflow:hidden}.qbg .ph{height:100%;filter:blur(.5rem) saturate(.75) brightness(.30);transform:scale(1.06)}.qbox>*:not(.qbg):not(.ans){position:relative}
 .mft a{align-self:center;color:var(--mut);font-weight:700;font-size:1rem;margin-inline-start:1rem}
+.cg.all{grid-template-columns:repeat(6,13.6rem);gap:.7rem}.cg.all .cat .ph{height:7rem}.cg.all .cat b{padding:.45rem .4rem .55rem;font-size:1.18rem}.cat.rnd .ph{background:linear-gradient(118deg,var(--A) 49.6%,var(--B) 50.4%)}.catpick h2{font-size:2.8rem}
+.catc{flex:1;position:relative;margin:-1rem 0 0;overflow:hidden;display:flex;align-items:flex-end}.catc .ph{position:absolute;inset:0}.catc::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(7,9,13,0) 35%,rgba(7,9,13,.9))}.catc div{position:relative;z-index:1;padding:2.4rem 3rem}.catc p{font-size:1.7rem;font-weight:800}.catc h1{font-size:7rem}
