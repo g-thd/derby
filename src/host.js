@@ -52,9 +52,9 @@ async function lobby(){where='lobby';dir.go('lobby');bug(null);lower();cam2();hu
  await ask({on(p,d,done){if(p)return;const v=d.v;if(d.a==='start')return done();if(d.a==='bot'){const n=pick(NAMES.filter(x=>!S.players.some(p=>p.n===x)))||'كمبيوتر';S.players.push({id:'bot'+rid(5),bot:1,n,num:2+rnd(28),face:rnd(8),t:+v});save();changed()}
   if(d.a==='kill'){const p=by(v);S.players=S.players.filter(x=>x!==p);if(!p.bot)L.drop(p.id);for(const k of['k','g']){const o=K.P3[p.id+k];if(o){K.W.drop(o);delete K.P3[p.id+k]}}const c=toon(p);c.pid=null;c.do('sad');gsap.to(c.host,{opacity:0,duration:.35,onComplete(){c.show(false);c.host.style.opacity=1}});save();changed()}
   if(d.a==='swap'){const p=by(v);if(of(1-p.t).length<4){p.t=1-p.t;save();changed(p)}}
-  if(d.a==='kit'){const[t,i]=v.split('.').map(Number);team(t).kit=i;save();paint();changed();of(t).forEach(p=>toon(p).do('spin'))}}});snd.crowd(.3)}
+  if(d.a==='kit'){const[t,i]=v.split('.').map(Number);team(t).kit=i;save();paint();changed();of(t).forEach(p=>toon(p).do('spin'))}}})}
 /* ---------- القائمة ---------- */
-async function menu(){where='menu';dir.go('menu');K.now.cv=null;cam2();toonsOff();K.W?.score({a:team(0).n,b:team(1).n,sa:team(0).pts,sb:team(1).pts});snd.crowd(.2);bug(null);lower();
+async function menu(){where='menu';dir.go('menu');K.now.cv=null;cam2();toonsOff();K.W?.score({a:team(0).n,b:team(1).n,sa:team(0).pts,sb:team(1).pts});bug(null);lower();
  hud.innerHTML=`<div class="bug lg"><b class="tm a">${esc(team(0).n)}</b><b class="sc a">${team(0).pts}</b><b class="ttl">نقاط الليلة</b><b class="sc b">${team(1).pts}</b><b class="tm b">${esc(team(1).n)}</b></div>${nav(`<button data-a="lobby">اللاعبين (${S.code})</button>`)}`;
  show(`<div class="menu"><div class="gms">${GAMES.map(g=>`<button class="gm" data-a="game" data-v="${g.id}" data-in style="--cc:${COVER[g.id].c}"><span class="cvb"></span><span class="gv"></span><span class="gt"><b>${g.n}</b><small>${g.d}</small></span></button>`).join('')}</div><div class="mft" data-in><button data-a="luck">خلها على الحظ</button><button data-a="wheel">عجلة العقاب</button><button data-a="final" ${S.log.length?'':'disabled'}>تتويج بطل الليلة</button><a href="credits.html" target="_blank" rel="noopener">مصادر الصور</a></div></div>`);homes();
  let cur=null,busy=0;const G=$$('.gm').map(e=>{const c=cover(e.dataset.v,$('.cvb',e)),v=$('.cvr',e);c.m.run=false;let l=performance.now();const f=n=>{if(!e.isConnected)return;requestAnimationFrame(f);const dt=Math.min(.05,(n-l)/1000);l=n;if(c.m.run)c.m.step(dt)};requestAnimationFrame(f);return{e,c,on(v){if(v){c.m.run=true;c.play()}else{c.m.run=false;c.freeze()}}}});
@@ -84,7 +84,7 @@ async function result(g,r){where='game';dir.go('result');const[a,b]=r.s,w=a===b?
  snd.roar(1.2);snd.fan();tellAll(p=>({k:'end',win:w<0?0:p.t===w?1:-1,s:r.s,pts:[team(0).pts,team(1).pts],tn:[team(0).n,team(1).n]}));if(w>=0)bits(w);
  const x=await ask({on(p,d,done){if(!p&&(d.a==='go'||d.a==='again'))done(d.a)}});toonsOff();dir.clearSay();z.calm();return x==='again'}
 /* ---------- التتويج والعجلة ---------- */
-async function final(){where='game';dir.go('result');K.now.cv='cup';const w=team(0).pts===team(1).pts?-1:team(0).pts>team(1).pts?0:1,z=dir.z;tellAll(wait('لحظة التتويج','شوف الشاشة'));snd.crowd(.7);toonsOff();
+async function final(){where='game';dir.go('result');K.now.cv='cup';const w=team(0).pts===team(1).pts?-1:team(0).pts>team(1).pts?0:1,z=dir.z;tellAll(wait('لحظة التتويج','شوف الشاشة'));toonsOff();
  await wipe(()=>{bug({t:'ختام الليلة',s:[team(0).pts,team(1).pts],noexit:1});show('<div class="res n"><i class="ry"></i><div class="pod0 tall"></div></div>');relay=null;const y=innerHeight-px(4);z.at(innerWidth/2,y,px(.062)).show();z.face(1);z.m.wear('tux');z.do('present')});
  snd.drum(26,3.2);dir.say('ومين ياخذ الدلة الذهبية؟',{},2.6,1);await nap(3.1);snd.hit();snd.roar(1.3);snd.fan();
  tellAll(p=>({k:'end',win:w<0?0:p.t===w?1:-1,big:w<0?'تعادلتوا':p.t===w?'أبطال الليلة!':'هاردلك',s:[team(0).pts,team(1).pts],pts:[team(0).pts,team(1).pts],tn:[team(0).n,team(1).n]}));

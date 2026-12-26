@@ -1,5 +1,5 @@
 // أصوات الملعب كلها مولّدة بالمتصفح (بدون ملفات)
-let c,out,noise,crowd,cg,cf,on=true;try{on=localStorage.derbySnd!=='0'}catch{}
+let c,out,noise,on=true;try{on=localStorage.derbySnd!=='0'}catch{}
 const T=()=>c.currentTime;
 function init(){if(c)return true;const A=window.AudioContext||window.webkitAudioContext;if(!A)return false;c=new A();const cp=c.createDynamicsCompressor();cp.threshold.value=-16;cp.ratio.value=4;out=c.createGain();out.gain.value=on?.9:0;out.connect(cp).connect(c.destination);
  const n=c.sampleRate*4,b=c.createBuffer(2,n,c.sampleRate);for(let k=0;k<2;k++){const d=b.getChannelData(k);let l=0;for(let i=0;i<n;i++){const w=Math.random()*2-1;l=l*.86+w*.14;d[i]=l*2.2+w*.12}for(let i=0;i<4000;i++){const a=i/4000;d[i]=d[i]*a+d[n-4000+i]*(1-a)}}noise=b;return true}
@@ -11,8 +11,6 @@ export const snd={
  get on(){return on},
  unlock(){if(init()&&c.state!=='running')c.resume();return this},
  toggle(){on=!on;try{localStorage.derbySnd=on?'1':'0'}catch{}this.unlock();if(out)out.gain.setTargetAtTime(on?.9:0,T(),.05);return on},
- // همهمة الجمهور: 0 هادي، 1 هدير
- crowd(k){if(!c||c.state!=='running')return;if(!crowd){crowd=c.createBufferSource();crowd.buffer=noise;crowd.loop=true;cf=c.createBiquadFilter();cf.type='bandpass';cf.frequency.value=520;cf.Q.value=.45;cg=c.createGain();cg.gain.value=.0001;const lf=c.createOscillator(),lg=c.createGain();lf.frequency.value=.17;lg.gain.value=.018;lf.connect(lg).connect(cg.gain);lf.start();crowd.connect(cf).connect(cg).connect(out);crowd.start()}cg.gain.setTargetAtTime(k?.03+k*.13:.0001,T(),.5);cf.frequency.setTargetAtTime(430+k*460,T(),.4)},
  roar:go((k=1)=>{hiss(3.4,{f:620,to:900,q:.5,v:.62*k,a:.22});hiss(2.6,{f:1500,q:.7,v:.24*k,a:.35});for(let i=0;i<7;i++)osc(380+Math.random()*320,.9+Math.random(),{type:'sawtooth',v:.011*k,a:.25,to:420+Math.random()*260,at:.1+Math.random()*.6})}),
  groan:go(()=>{hiss(1.9,{f:520,to:230,q:.8,v:.5,a:.16});for(let i=0;i<5;i++)osc(300+Math.random()*90,1.2,{type:'sawtooth',v:.012,a:.12,to:150+Math.random()*40,at:Math.random()*.12})}),
  whistle:go((n=1)=>{for(let i=0;i<n;i++){const t=i*.42,L=i===n-1?.62:.24;for(const f of[2780,2860,2925]){const o=c.createOscillator(),g=c.createGain(),l=c.createOscillator(),lg=c.createGain();o.frequency.value=f;l.frequency.value=34;lg.gain.value=46;l.connect(lg).connect(o.frequency);env(g,.015,.055,L,T()+t);o.connect(g).connect(out);o.start(T()+t);l.start(T()+t);o.stop(T()+t+L+.1);l.stop(T()+t+L+.1)}hiss(L,{f:2900,q:6,v:.10,at:t})}}),
