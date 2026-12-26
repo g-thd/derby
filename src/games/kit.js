@@ -4,13 +4,13 @@ import {take,peek,mark,shuf,pick,of,S,team,tell,tellAll,wait,ask,nap,show,snd,es
 import {BANK} from '../bank.js';
 export const G={};
 /* اختيار الأقسام: الفريقين يختارون بالدور من الجوال أو من الشاشة */
-export async function pickCats(n,first){const cats=[],all=BANK.map((c,i)=>i);let turn=first;show(`<div class="catpick"><h2 data-in>${n===1?'اختاروا القسم':'اختاروا الأقسام'}</h2><p class="sub" id="cs"></p><div class="cg all">${all.map(i=>`<button class="cat" data-a="c" data-v="${i}" data-in>${pic(BANK[i][1],'',330)}<b>${esc(BANK[i][0])}</b></button>`).join('')}<button class="cat rnd" data-a="c" data-v="-1" data-in><span class="ph"></span><b>على الحظ</b></button></div></div>`);
- while(cats.length<n){const left=all.filter(i=>!cats.includes(i));$('#cs').innerHTML=`${plate(turn)} يختارون قسم (${cats.length+1} من ${n})`;tellAll(p=>p.t===turn?{k:'list',title:'اختاروا قسم',items:[...left.map(i=>({id:i,t:BANK[i][0],p:BANK[i][1]})),{id:-1,t:'على الحظ'}]}:wait(`${team(turn).n} يختارون`,n>1&&cats.length<n-1?'دوركم بعدهم':'استعدوا'));
+export async function pickCats(n,first){const cats=[],all=BANK.map((c,i)=>i);let turn=first;show(`<div class="catpick"><h2 data-in>${n===1?'اختاروا القسم':'اختاروا الأقسام'}</h2><p class="sub" id="cs"></p><div class="cg all">${all.map(i=>`<button class="cat" data-a="c" data-v="${i}" data-in>${pic(BANK[i][1],'',330)}<b>${esc(BANK[i][0])}</b></button>`).join('')}<button class="cat rnd" data-a="c" data-v="-1" data-in>${pic('c:luck')}<b>على الحظ</b></button></div></div>`);
+ while(cats.length<n){const left=all.filter(i=>!cats.includes(i));$('#cs').innerHTML=`${plate(turn)} يختارون قسم (${cats.length+1} من ${n})`;tellAll(p=>p.t===turn?{k:'list',title:'اختاروا قسم',items:[...left.map(i=>({id:i,t:BANK[i][0],p:BANK[i][1]})),{id:-1,t:'على الحظ',p:'c:luck'}]}:wait(`${team(turn).n} يختارون`,n>1&&cats.length<n-1?'دوركم بعدهم':'استعدوا'));
   let v=await ask({t:35,beep:5,bot:p=>p.t===turn&&of(turn).every(q=>q.bot)?{a:'pick',v:pick(left)}:null,on(p,d,done){const x=+d.v;if((d.a==='c'&&!p||d.a==='pick'&&p?.t===turn)&&(x===-1||left.includes(x)))done(x)},end:()=>-1});if(v<0)v=pick(left);
   cats.push(v);snd.lock();const b=$(`.cat[data-v="${v}"]`);b.disabled=true;b.classList.add(turn?'b':'a','on');gsap.fromTo(b,{scale:1.12},{scale:1,duration:.45,ease:'back.out(2)'});turn=1-turn}
  await nap(.8);return cats}
 /* سؤال مفتوح: الفريق يجاوب بصوته، الخصم يقدر يعترض، نكشف الجواب، ونعطي النقاط */
-export const plate=(t,c='')=>`<span class="plate ${t?'b':'a'} ${c}"><i>${esc(team(t).n)}</i></span>`;
+export const plate=(t,c='')=>`<span class="plate ${t?'b':'a'} ${c}">${esc(team(t).n)}</span>`;
 export async function verdict(o){ // {t: الفريق اللي جاوب, a: الجواب, pts, html, steal, pic}
  const own=o.t,oth=1-own;let st=0;$('.q>.tmr',C.stage)?.remove();const F=$('.foot',C.stage);
  if(o.steal!==false){F.innerHTML=`<div class="rowx"><span class="say">${plate(own)} جاوبوا. <b>${esc(team(oth).n)}</b> عندكم جواب غيره؟</span>${timer('sm')}<button data-a="rev" class="pri">اكشف الجواب</button></div>`;
