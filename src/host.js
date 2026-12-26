@@ -39,7 +39,7 @@ function sides(){const b=$('#sides');if(!b||b.contains(document.activeElement)&&
  $$('input',b).forEach(i=>i.oninput=()=>{team(+i.dataset.t).n=clean(i.value,14)||(+i.dataset.t?'النمور':'الصقور');save();homes();K.W?.score()});const s=$('#start');if(s){const ok=of(0).length&&of(1).length;s.disabled=!ok;s.textContent=ok?'يلا نبدأ':'لازم لاعب بكل فريق'}dots()}
 /* اللاعبين يوقفون فوق لوحة فريقهم، وحوسان جنب الباركود */
 async function place(snap){if(where!=='lobby')return;let pz;const S0=$$('.sd'),J=$('.jn');if(S0.length<2||!J)return;const j=J.getBoundingClientRect(),z=dir.z;
- [0,1].forEach(t=>{const r=S0[t].getBoundingClientRect(),l=of(t),Y=r.top+4,side=t?-1:1,in0=t?j.left:j.right,out=t?r.left+px(5.2):r.right-px(1);const n=l.length+(t?1:0),room=Math.abs(out-in0)-px(1),K0=Math.min(px(.032),room/Math.max(n,2)/212),step=Math.min(room/n,px(8.6));
+ [0,1].forEach(t=>{const r=S0[t].getBoundingClientRect(),l=of(t),Y=r.top+4,side=t?-1:1,in0=t?Math.min(j.left,$('.jb').getBoundingClientRect().left):j.right,out=t?r.left+px(5.2):r.right-px(1);const n=l.length+(t?1:0),room=Math.abs(out-in0)-px(1),K0=Math.min(px(.032),room/Math.max(n,2)/212),step=Math.min(room/n,px(8.6));
   if(t){const X=in0-step*.55,Yk=[X,Y,Math.min(px(.036),K0*1.1)];snap?z.at(...Yk).show():pz=dir.to(...Yk).then(()=>z.face(1))}
   l.forEach((p,i)=>{const X=in0+side*(step*((t?1:0)+i+.55)),c=toon(p);c.face(-side);c.look=null;if(!c.on){c.at(X,-px(8),K0).show();c.Y=-px(12);c.put();c.hop(X,Y,K0).then(()=>c.do('wave'))}else if(snap)c.at(X,Y,K0);else if(Math.hypot(c.X-X,c.Y-Y)>8||Math.abs(c.K-K0)>.01)Math.abs(c.Y-Y)>12||Math.abs(c.K-K0)>.05?c.hop(X,Y,K0):(c.K=K0,c.walk(X).then(()=>c.face(-side)))})});
  for(const p of S.players)toon(p).host.style.opacity=online(p)?1:.55;toonsGone();return pz}
