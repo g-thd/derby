@@ -1,5 +1,6 @@
 // لوحة التحدي + خلية الحروف
 import {$,$$,S,snd,gsap,esc,rnd,pick,of,team,kit,ask,nap,tell,tellAll,wait,banner,bug,score,show,face,timer,tickTo,shuf,take,pic,plate,pickCats,verdict,buzzers,cheer,bits,fmt,stage} from './kit.js';
+import {gw} from '../gender.js';
 import {BANK,LET} from '../bank.js';
 const VAL=[200,400,600];
 const CARD={opts:['خيارات','تطلع لكم أربع خيارات، والنقاط تنزل للنص'],x2:['الدبل','النقاط تتضاعف. فعّلها قبل ما تشوف السؤال'],trap:['الحفرة','إذا جاوبتوا صح، ينخصم من الخصم نفس العدد']};
@@ -42,7 +43,7 @@ export const letters={id:'letters',n:'خلية الحروف',d:'وصّل طري�
      while(!solved){$('.lts .foot').innerHTML=`<div class="rowx">${[0,1].map(t=>ban.includes(t)?'':`<button class="tb ${t?'b':'a'}" data-a="tbuzz" data-v="${t}">${esc(team(t).n)} يجاوب</button>`).join('')}<button data-a="next">سؤال ثاني</button></div>`;
       const w=await buzzers({t:ban.length?12:30,beep:4,ban,sub:q,tick:tickTo($('.lts .tmr')),on(p,d,done){if(d.a==='next'&&!p){done('next');return 1}}});
       if(w==='time'||w==='next'){solved=1;$('.lts .foot').innerHTML='';h.innerHTML=`${esc(q)}<br><em class="was">الجواب: ${esc(a)}</em>`;snd.bad();await nap(1.8);break}
-      $('#lw').innerHTML=`${plate(w.t)} <b>${esc(w.n)}</b> يجاوب`;$('.lts .foot').innerHTML=`<div class="rowx"><button data-a="ok" class="pri">صح</button><button data-a="no">غلط</button><button data-a="see">وش الجواب؟</button></div>`;
+      $('#lw').innerHTML=`${plate(w.t)} <b>${esc(w.n)}</b> ${gw(w,'يجاوب','تجاوب')}`;$('.lts .foot').innerHTML=`<div class="rowx"><button data-a="ok" class="pri">صح</button><button data-a="no">غلط</button><button data-a="see">وش الجواب؟</button></div>`;
       const r=await ask({t:14,beep:3,tick:tickTo($('.lts .tmr')),botAt:1800,bot:p=>p===w?{a:Math.random()<.6?'ok':'no'}:null,on(p,d,done){if(p&&!p.bot)return;if(d.a==='see'){h.innerHTML=`${esc(q)}<br><em class="was">${esc(a)}</em>`;d.el.remove()}if(d.a==='ok'||d.a==='no')done(d.a)}});
       if(r==='ok'){own=w.t;solved=1;h.innerHTML=`${esc(q)}<br><em class="was">${esc(a)}</em>`}else{snd.bad();if(h.querySelector('em'))ban=[0,1];else ban.push(w.t);if(ban.length>1){solved=1;$('.lts .foot').innerHTML='';h.innerHTML=`${esc(q)}<br><em class="was">الجواب: ${esc(a)}</em>`;await nap(1.8)}}}
      tries++}

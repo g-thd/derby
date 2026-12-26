@@ -10,12 +10,13 @@ import {icon,CAT} from './toon/icons.js';
 import {dir,theme,THEMES} from './toon/director.js';
 import {solo} from './toon/cast.js';
 gsap.ticker.lagSmoothing(0);
+export {isF,gw} from './gender.js';
 export {gsap,KITS,snd,img,PH,page,urls,rid,icon,CAT,dir,theme,THEMES,solo};
 export const NAME='حوسة',MZ='حوسان';
 export const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 export const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 export const rnd=n=>Math.floor(Math.random()*n),pick=a=>a[rnd(a.length)],shuf=a=>{a=[...a];for(let i=a.length;i>1;){const j=rnd(i--);[a[i],a[j]]=[a[j],a[i]]}return a},cl=(x,a,b)=>Math.min(b,Math.max(a,x)),fmt=n=>Number(n).toLocaleString('en-US'),idx=n=>Array.from({length:n},(_,i)=>i);
-export const LOOKS=Array.from({length:8},(_,i)=>({s:i}));
+export const LOOKS=Array.from({length:16},(_,i)=>({s:i}));
 /* ---------- الحالة ---------- */
 const KEY='derby-night-1',fresh=()=>({code:String(10000+rnd(90000)),teams:[{n:'الصقور',kit:0,pts:0},{n:'النمور',kit:1,pts:0}],players:[],used:{},opt:{},log:[],theme:'honey'});
 export const S=(()=>{try{const s=JSON.parse(localStorage[KEY]);if(s?.code&&s.teams)return{...fresh(),...s}}catch{}return fresh()})();
@@ -81,7 +82,7 @@ async function load3(prog){const u=new URLSearchParams(location.search).get('q')
  W=w;W.theme(theme(S.theme));paint();const tune=()=>{const ms=W.cost(4);if(ms<15)return;if(W.res>.6){W.res=Math.max(.6,W.res*Math.sqrt(13/ms));W.size()}else if(ms>28)try{localStorage.derbyGfx=q==='high'?'mid':'low'}catch{}};W.orbit();W.tick(.01);if(!u){W.cost(3);tune();tune()}
  let last=performance.now(),n=0,t0=last,skip=0;const loop=now=>{requestAnimationFrame(loop);let dt=(now-last)/1000;last=now;if(document.hidden||V.mode!=='3d'){n=0;t0=now;return}dt=Math.min(dt,.4);while(dt>.0005){const q=Math.min(dt,.05);W.tick(q);dt-=q}W.draw();V.frame?.();if(!u){n++;if(now-t0>3500){const f=n/((now-t0)/1000);n=0;t0=now;if(f<40&&skip++<8)tune()}}};requestAnimationFrame(loop);
  new ResizeObserver(()=>W.size()).observe(document.body);return W}
-export const p3=(p,gk)=>{if(!W)return null;const id=p.id+(gk?'g':'k'),sig=[p.n,p.num,p.face,gk?0:S.teams[p.t].kit,gk&&S.teams[p.t].kit].join();let o=P3[id];const d={name:p.n,num:gk?1:p.num,kit:kit(p.t),look:p.face%8,gk:gk?(S.teams[p.t].kit===2||S.teams[p.t].kit===5?2:1):0};if(!o){o=P3[id]=W.player(d);o.sig=sig}else if(o.sig!==sig){W.dress(o,d);o.sig=sig}return o};
+export const p3=(p,gk)=>{if(!W)return null;const id=p.id+(gk?'g':'k'),sig=[p.n,p.num,p.face,gk?0:S.teams[p.t].kit,gk&&S.teams[p.t].kit].join();let o=P3[id];const d={name:p.n,num:gk?1:p.num,kit:kit(p.t),look:p.face,gk:gk?(S.teams[p.t].kit===2||S.teams[p.t].kit===5?2:1):0};if(!o){o=P3[id]=W.player(d);o.sig=sig}else if(o.sig!==sig){W.dress(o,d);o.sig=sig}return o};
 export const cam2=()=>{V.mode='2d';document.body.classList.remove('v3');if(W){W.sim=null;W.players.forEach(p=>p.g.visible=false)}};
 export const cam3=()=>{if(W){W.lift=0;W.shift=0;V.mode='3d';document.body.classList.add('v3');dir.z.show(false);dir.clearSay()}};
 /* ---------- اللاعبين كشخصيات كرتونية ---------- */

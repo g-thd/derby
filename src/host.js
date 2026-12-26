@@ -2,6 +2,7 @@
 import {S,save,L,V,$,$$,esc,rnd,pick,shuf,fmt,gsap,snd,KITS,LOOKS,kit,team,of,by,take,paint,stage,hud,fx,face,pic,qr,link,nice,show,wipe,bug,score,banner,lower,bits,ask,nap,go,timer,tickTo,hooks,tell,tellAll,wait,online,world,p3,cam2,cam3,cheer,stopAll,revive,Exit,meta,rid,nav,dir,theme,THEMES,toon,toonsOff,px,solo,NAME,MZ} from './core.js';
 import * as K from './core.js';
 import {cover,COVER} from './toon/covers.js';
+import {isF,gw} from './gender.js';
 import {logo,logoLive} from './toon/logo.js';
 import {pens} from './games/pens.js';
 import {board,letters} from './games/qa.js';
@@ -9,7 +10,7 @@ import {act,spy,reveal,draw} from './games/show.js';
 import {bid,quiz,near} from './games/more.js';
 import {PUN} from './bank.js';
 const GAMES=[pens,board,letters,act,spy,reveal,quiz,draw,bid,near];
-const NAMES=['سطام','نواف','بندر','راكان','تركي','مشعل','فيصل','ماجد'];
+const NAMES=[['سطام','نواف','بندر','راكان','تركي','مشعل','فيصل','ماجد'],['نوف','ريم','سارة','غلا','جود','شهد','العنود','هيا']];
 let where='boot';
 /* ---------- دخول الجوالات ---------- */
 const seen=new Set();
@@ -17,7 +18,7 @@ const joinScr=()=>({k:'join',th:S.theme,teams:[0,1].map(t=>({n:team(t).n,ki:team
 const clean=(s,n)=>String(s||'').replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,n);
 L.join=(id,me)=>{let p=by(id);if(!me||!clean(me.n,14)){if(p)return home(p);return L.set(id,joinScr())}
  const q={n:clean(me.n,14),num:Math.min(99,Math.max(0,parseInt(me.num)||0)),face:(+me.f||0)%LOOKS.length,t:me.t?1:0};
- if(!p){if(S.players.length>=8)return L.set(id,{k:'wait',title:'اللعبة مليانة',sub:'8 لاعبين كحد أقصى'});if(of(q.t).length>=4)q.t=1-q.t;p={id,...q};S.players.push(p);snd.good()}else Object.assign(p,q);save();dir.scene==='lobby'&&!seen.has(id)&&(seen.add(id),setTimeout(()=>{if(!['walk','run','leap'].includes(dir.z.m.act))dir.z.m.do('wave');dir.say('join',{n:q.n},2.8,1)},700));changed(p)};
+ if(!p){if(S.players.length>=8)return L.set(id,{k:'wait',title:'اللعبة مليانة',sub:'8 لاعبين كحد أقصى'});if(of(q.t).length>=4)q.t=1-q.t;p={id,...q};S.players.push(p);snd.good()}else Object.assign(p,q);save();dir.scene==='lobby'&&!seen.has(id)&&(seen.add(id),setTimeout(()=>{if(!['walk','run','leap'].includes(dir.z.m.act))dir.z.m.do('wave');dir.say(isF(q)?'joinF':'join',{n:q.n},2.8,1)},700));changed(p)};
 L.pres=(id)=>{if(by(id))dots()};
 hooks.p_look=(p,d)=>{const m=d.me||{};L.join(p.id,{n:m.n,num:m.num,f:m.f,t:m.t})};
 hooks.p_vote=(p,d)=>{if(where!=='menu')return;const g=$(`.gm[data-v="${CSS.escape(String(d.v))}"] .gv`);if(!g)return;$(`.gv [data-p="${p.id}"]`)?.remove();const s=document.createElement('span');s.dataset.p=p.id;s.innerHTML=face(p,'xs');g.append(s);gsap.from(s,{scale:0,duration:.35,ease:'back.out(2)'});snd.tap()};
@@ -49,7 +50,7 @@ const logoOn=()=>{const e=$('.lgo',stage);if(e)lg={el:e,f:logoLive(e)}};
 async function lobby(){where='lobby';dir.go('lobby');bug(null);lower();cam2();hud.innerHTML=nav();
  show(`<div class="lob"><aside class="jn"><h1 class="logo" data-in>${logo()}</h1><div class="jq" data-in>${qr(link(S.code))}<div><p>امسح الباركود وادخل من جوالك</p><span class="u">${esc(nice)}</span><strong>${S.code}</strong></div></div><div class="jb" data-in><button id="start" class="pri" data-a="start">يلا نبدأ</button><button class="cpy" data-a="copy">انسخ الرابط لأخوياك</button></div></aside><div id="sides"></div></div>`);sides();logoOn();homes();relay=()=>place(1);
  await new Promise(r=>setTimeout(r,60));if(!dir.z.on){const r=$$('.sd')[1].getBoundingClientRect();dir.z.at(r.left+px(4),r.top+4,px(.034)).show();dir.z.at(-px(6),r.top+4,px(.034))}{const tk=dir.token;Promise.race([place(),new Promise(r=>setTimeout(r,6000))]).then(()=>{if(where==='lobby'&&dir.token===tk){dir.z.m.do('wave');dir.say('hello',{},3,1)}})}
- await ask({on(p,d,done){if(p)return;const v=d.v;if(d.a==='start')return done();if(d.a==='bot'){const n=pick(NAMES.filter(x=>!S.players.some(p=>p.n===x)))||'كمبيوتر';S.players.push({id:'bot'+rid(5),bot:1,n,num:2+rnd(28),face:rnd(8),t:+v});save();changed()}
+ await ask({on(p,d,done){if(p)return;const v=d.v;if(d.a==='start')return done();if(d.a==='bot'){const F=rnd(2),n=pick(NAMES[F].filter(x=>!S.players.some(p=>p.n===x)))||'كمبيوتر';S.players.push({id:'bot'+rid(5),bot:1,n,num:2+rnd(28),face:F*8+rnd(8),t:+v});save();changed()}
   if(d.a==='kill'){const p=by(v);S.players=S.players.filter(x=>x!==p);if(!p.bot)L.drop(p.id);for(const k of['k','g']){const o=K.P3[p.id+k];if(o){K.W.drop(o);delete K.P3[p.id+k]}}const c=toon(p);c.pid=null;c.do('sad');gsap.to(c.host,{opacity:0,duration:.35,onComplete(){c.show(false);c.host.style.opacity=1}});save();changed()}
   if(d.a==='swap'){const p=by(v);if(of(1-p.t).length<4){p.t=1-p.t;save();changed(p)}}
   if(d.a==='kit'){const[t,i]=v.split('.').map(Number);team(t).kit=i;save();paint();changed();of(t).forEach(p=>toon(p).do('spin'))}}})}
@@ -74,7 +75,7 @@ async function play(g){if((g.min||0)>S.players.length||g.need&&!(of(0).length&&o
  for(;;){dir.go(g.need?'pens':'game');toonsOff();await wipe(()=>{show('');g.need?dir.z.show(false):corner()});let r;try{r=await g.run.call(g)}finally{V.frame=null;$('#pdots')?.remove();$('#zones')?.remove();$('#pick')?.remove();$('#rep')?.remove();lower();if(K.W){K.W.on=()=>{};K.W.scale=1}cam2()}
   if(!await result(g,r))return}}
 /* منصة الفريق: الفايزين يرقصون والخسرانين على جنب */
-function podium(w,Y,trophy){toonsOff();const W=innerWidth,big=w<0?S.players:of(w),low=w<0?[]:of(1-w),n=big.length,sp=Math.min(px(13),W*.52/Math.max(n,1)),hh=Y-px(8.4),K1=Math.min(px(.052),sp/200,hh/505);
+function podium(w,Y,trophy){toonsOff();const W=innerWidth,big=w<0?S.players:of(w),low=w<0?[]:of(1-w),n=big.length,sp=Math.min(px(14.8),W*.52/Math.max(n,1)),hh=Y-px(8.4),K1=Math.min(px(.052),sp/200,hh/505);
  big.forEach((p,i)=>{const c=toon(p),X=W/2+((n-1)/2-i)*sp;c.at(X,Y,K1).show();c.face(i>=n/2?1:-1);const A=trophy?(i===0?'trophy':'cheer'):w<0?'shrug':pick(['dance','cheer','dance']);c.Y=Y-innerHeight;c.put();setTimeout(()=>c.hop(X,Y,K1).then(()=>c.loop(A)),i*130)});
  low.forEach((p,i)=>{const c=toon(p),k=K1*.62,X=px(9)+i*px(7.4);c.at(X,Y,k).show();c.face(1);c.loop(pick(['sad','cry','sad','slowclap']))})}
 async function result(g,r){where='game';dir.go('result');const[a,b]=r.s,w=a===b?-1:a>b?0:1;if(w<0){team(0).pts++;team(1).pts++}else team(w).pts+=3;S.log.push({g:g.id,a,b});save();snd.whistle(3);

@@ -1,6 +1,7 @@
 export * from '../core.js';
 import * as C from '../core.js';
 import {take,peek,mark,shuf,pick,of,S,team,tell,tellAll,wait,ask,nap,show,snd,esc,pic,timer,tickTo,$,$$,gsap,score,bits,banner,cheer,face,fmt,by} from '../core.js';
+import {gw,isF} from '../gender.js';
 import {BANK} from '../bank.js';
 export const G={};
 /* اختيار الأقسام: الفريقين يختارون بالدور من الجوال أو من الشاشة */
@@ -22,4 +23,4 @@ export async function verdict(o){ // {t: الفريق اللي جاوب, a: ال
 /* زر الأسرع: نحسب وقت الضغطة من ساعة الجوال نفسه */
 export async function buzzers(o){ // {t, only, tick, host, pts}
  const L=[];tellAll(p=>o.ban?.includes(p.t)?wait('استنى','دور الخصم'):o.only!=null&&p.t!==o.only?wait('دور الخصم','ركّز'):{k:'buzz',sub:o.sub||''});
- return ask({t:o.t,beep:o.beep??0,tick:o.tick,botAt:o.botAt||4000,bot:o.nobot?null:p=>o.ban?.includes(p.t)||Math.random()<.5?null:{a:'buzz',at:Date.now()},on(p,d,done){if(o.on?.(p,d,done))return;if(d.a==='buzz'&&p&&!o.ban?.includes(p.t)&&(o.only==null||p.t===o.only)){L.push([Math.min(Date.now(),+d.at||Date.now()),p]);if(L.length===1)setTimeout(()=>{L.sort((a,b)=>a[0]-b[0]);const w=L[0][1];snd.buzz(w.t);tellAll(q=>q===w?{k:'buzz',st:'won'}:q.t===w.t?{k:'buzz',st:'mate',by:w.n}:{k:'buzz',st:'lost',by:w.n});done(w)},260)}else if(d.a==='tbuzz'&&!p)done({t:+d.v,n:team(+d.v).n,host:1})}})}
+ return ask({t:o.t,beep:o.beep??0,tick:o.tick,botAt:o.botAt||4000,bot:o.nobot?null:p=>o.ban?.includes(p.t)||Math.random()<.5?null:{a:'buzz',at:Date.now()},on(p,d,done){if(o.on?.(p,d,done))return;if(d.a==='buzz'&&p&&!o.ban?.includes(p.t)&&(o.only==null||p.t===o.only)){L.push([Math.min(Date.now(),+d.at||Date.now()),p]);if(L.length===1)setTimeout(()=>{L.sort((a,b)=>a[0]-b[0]);const w=L[0][1];snd.buzz(w.t);tellAll(q=>q===w?{k:'buzz',st:'won'}:q.t===w.t?{k:'buzz',st:'mate',by:w.n,bf:isF(w)}:{k:'buzz',st:'lost',by:w.n,bf:isF(w)});done(w)},260)}else if(d.a==='tbuzz'&&!p)done({t:+d.v,n:team(+d.v).n,host:1})}})}

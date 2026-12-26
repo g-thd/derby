@@ -1,6 +1,7 @@
 /* أشكال اللاعبين بنفس عالم رايق: 8 أشخاص، بشرة وشعر ونظرة مختلفة */
 import {el,INK,cr,R,off,poly,clamp} from './help.js';
 import {SK,HAIR,HH,HD,FACE} from './head.js';
+import {GIRL} from './girls.js';
 const A=SK,B={skin:'#f0a872',dk:'#b8773f',hi:'#fbcb9f',lid:'#cf8450',lidD:'#a86536',lidH:'#e3a274'},C={skin:'#b8703f',dk:'#834a24',hi:'#d3925e',lid:'#955529',lidD:'#74401d',lidH:'#ad6c3b'};
 const ink=(w=11)=>({stroke:INK,'stroke-width':w,'stroke-linecap':'round','stroke-linejoin':'round',fill:'none'}),P=(g,d,a)=>el('path',{d,...a},g);
 const fx=(p,w,b)=>p.map(q=>[q[0]+w*(q[3]||0)*46,q[1]-b*(q[3]||0)*42,q[2]]);
@@ -23,7 +24,8 @@ export const LOOK=[
  {sk:A,lids:[.12,.10],brow:'#7a451d',hair:shape([...side(),[212,320],[232,262,1],[262,292,1],[300,240],[342,290,1,.2],[384,236],[430,284,1,.3],[466,234],[516,276,1,.4],[540,236],[580,262,1,.3],[640,216,1,1],[588,190,0,.4],[628,120,1,1],[546,128,0,.4],[540,48,1,1],[462,92,0,.4],[404,22,1,1],[350,84,0,.4],[268,32,1,1],[254,112,0,.4],[160,84,1,1],[180,164,0,.3],[104,178,1,1],[152,236,0,.1],[104,268,1,.8],[148,310]],'#b86a2a','#8a4a18','#e39a55',[[[156,380,1],[170,384,1],[168,300],[186,210],[236,150],[176,190],[156,260]]],[[[546,60,1,.95],[552,120,1,.5],[590,132,1,.6],[566,152,0,.4],[526,130,0,.4]]])},
  {sk:B,lids:[.26,.22],brow:'#1f1b1a',eyes:[specs('#ee2438')],hair:shape([...side(),[216,330],[224,262,1],[286,268],[360,262],[440,232],[500,196,1],[528,232],[570,262,1],[584,206,0,.3],[548,134,0,.6],[466,92,0,.7],[372,84,0,.5],[276,98,0,.3],[204,140,0,.1],[162,212],[150,310]],'#25222b','#141218','#55505f',[[[158,384,1],[172,386,1],[172,300],[186,216],[236,146],[172,206],[154,300]]],[[[500,108,1,.7],[552,150,0,.6],[576,206,1,.3],[552,190,0,.4],[524,150,0,.6]]])},
  {sk:C,lids:[.36,.40],brow:'#1c1614',noHair:1,hair:capL},
- {sk:B,lids:[.28,.32],brow:'#3a332f',noHair:1,face:[beard('#3a332f')],lips:1,nose:[stache('#3a332f',1)],hair:bald}
+ {sk:B,lids:[.28,.32],brow:'#3a332f',noHair:1,face:[beard('#3a332f')],lips:1,nose:[stache('#3a332f',1)],hair:bald},
+ ...GIRL
 ];
 /* طقم الفريق: قميص بلون الفريق ورقم اللاعب */
 export const teamKit=(k,num,O)=>{const pin=k.pat==='pin',sh=k.sh||'#fff';return{n:'',sleeve:[k.c1,k.c1],slD:'#00000033',slH:'#ffffff55',sleeveTo:6,pants:[sh,sh],pD:'#0000002a',pH:'#ffffff55',pantsTo:6,pantsW:40,sock:[k.so,k.so],shoe:O.shoe(...[['#ffffff','#c9d2e4','#2b2f3d','#0c0004'],['#ffd23f','#d9a015','#fff','#0c0004'],['#2b2f3d','#14161f','#fff','#fff'],['#ff6a3d','#c9431b','#fff','#0c0004']][(num||0)%4]),torso(m,g){const i=O.shirt(g,m,k.c1,'#00000033','#ffffff55',i=>{const b=(d)=>P(i,d,{fill:pin?'#dfe5ee':k.c2});if(k.pat==='stripes')for(let x=-46;x<56;x+=26)b(`M${x} -130h12v150h-12Z`);else if(k.pat==='hoops')for(let y=-104;y<10;y+=28)b(`M-60 ${y}h120v13h-120Z`);else if(k.pat==='half')b('M1 -130H60V20H1Z');else if(k.pat==='sash')b('M-60 -96L-30 -126L60 -16V22L40 22Z');else if(k.pat==='chev'){b('M-60 -92L2 -62L62 -92V-74L2 -44L-60 -74Z')}else for(let x=-46;x<56;x+=13)b(`M${x} -130h2.5v150h-2.5Z`)});const t=el('text',{x:4,y:-30,'font-size':42,'font-weight':900,'text-anchor':'middle','font-family':'Alexandria,sans-serif',fill:k.pat==='pin'?INK:'#fff',stroke:pin?'none':INK,'stroke-width':9,'stroke-linejoin':'round','paint-order':'stroke',direction:'ltr'},g);t.textContent=num??'';m.numT=t;P(g,'M-49 -8C-20 -3 20 -3 50 -8',{fill:'none',stroke:INK,'stroke-width':4.2})}}};

@@ -1,5 +1,6 @@
 // مين يزيد؟ + سباق الأجوبة + أقرب رقم
 import {$,$$,S,snd,gsap,esc,rnd,pick,of,team,kit,ask,nap,tell,tellAll,wait,banner,bug,score,show,face,timer,tickTo,shuf,take,pic,plate,pickCats,cheer,bits,fmt,idx,by} from './kit.js';
+import {isF} from '../gender.js';
 import {BANK,BID} from '../bank.js';
 import {NEAR} from '../words.js';
 export const bid={id:'bid',n:'مين يزيد؟',d:'زايد من جوالك: كم واحد تقدرون تعدون؟',cv:'bid',rules:['يطلع موضوع، وتزايدون من جوالاتكم على كم تقدرون تعدون.','إذا وقفت المزايدة أو تحدّوكم، عندكم 30 ثانية تعدونها بالمايك.','نجحتوا؟ كل واحد بـ 50. فشلتوا؟ تروح كلها للخصم.'],opts:[{k:'gn',n:'الجولات',v:[4,6,8],d:6},{k:'gt',n:'وقت العد',v:[30,40],d:30,u:'ث'}],
@@ -30,7 +31,7 @@ export const quiz={id:'quiz',n:'سباق الأجوبة',d:'اختاروا ال�
 export const near={id:'near',n:'أقرب رقم',d:'كل واحد يكتب رقمه بالسر، والأقرب ياخذها',cv:'near',rules:['سؤال جوابه رقم. كل واحد يكتب توقعه بجواله.','الأقرب ياخذ 300 لفريقه.','تجيبه بالضبط؟ 600.'],opts:[{k:'nn',n:'الأسئلة',v:[6,8,10],d:8}],
  async run(){const sc=[0,0],N=S.opt.nn||8,P=S.players;bug({t:this.n,s:sc});const Q=take('near',NEAR,N,x=>x[0]);
   for(const[n,[q,a,u,y]]of Q.entries()){const g={},f=v=>y?String(v):fmt(v);show(`<div class="nr"><p class="sub" data-in>${n+1} من ${N}</p><h1 data-in>${esc(q)}</h1><div class="ring">${P.map(p=>`<div class="rp" data-p="${p.id}">${face(p,'lg')}<b>${esc(p.n)}</b><span class="rs"></span></div>`).join('')}</div>${timer()}<div class="foot"></div></div>`);tellAll({k:'num',q,u,end:Date.now()+30000});
-   await ask({t:30,beep:5,tick:tickTo($('.nr .tmr')),bot:p=>({a:'num',v:y?a+rnd(41)-20:Math.max(1,Math.round(a*(.6+Math.random()*.8)))}),on(p,d,done){if(d.a==='num'&&p&&isFinite(+d.v)){g[p.id]=Math.abs(+d.v);const e=$(`.rp[data-p="${p.id}"]`);e.classList.add('ok');$('.rs',e).textContent='كتب';snd.lock();if(P.every(x=>g[x.id]!=null))setTimeout(done,350)}}});
+   await ask({t:30,beep:5,tick:tickTo($('.nr .tmr')),bot:p=>({a:'num',v:y?a+rnd(41)-20:Math.max(1,Math.round(a*(.6+Math.random()*.8)))}),on(p,d,done){if(d.a==='num'&&p&&isFinite(+d.v)){g[p.id]=Math.abs(+d.v);const e=$(`.rp[data-p="${p.id}"]`);e.classList.add('ok');$('.rs',e).textContent=isF(p)?'كتبت':'كتب';snd.lock();if(P.every(x=>g[x.id]!=null))setTimeout(done,350)}}});
    const G=P.filter(p=>g[p.id]!=null).sort((x,z)=>g[x.id]-g[z.id]);if(!G.length){snd.groan();show(`<div class="nr"><h1>${esc(q)}</h1><div class="ans"><em>الجواب</em><b>${f(a)} ${esc(u||'')}</b></div></div>`);await nap(2.6);continue}
    const lo=Math.min(a,...G.map(p=>g[p.id])),hi=Math.max(a,...G.map(p=>g[p.id])),big=hi/Math.max(1,lo)>40,L=v=>big?Math.log(v+1):v,X=v=>hi===lo?50:8+84*(L(v)-L(lo))/(L(hi)-L(lo));
    show(`<div class="nr"><h1>${esc(q)}</h1><div class="nl"><div class="nx"></div>${G.map((p,i)=>`<div class="np ${p.t?'b':'a'} l${i%2}" data-p="${p.id}" style="left:${X(g[p.id])}%"><b>${f(g[p.id])}</b>${face(p,'md')}<span>${esc(p.n)}</span></div>`).join('')}<div class="na" style="left:0%"><b>${f(lo)}</b></div></div><div class="foot"></div></div>`);gsap.from('.np',{y:-120,opacity:0,stagger:.22,duration:.5,ease:'bounce.out'});tellAll(wait('الأقرب ياخذها','شوف الشاشة'));await nap(1.1+G.length*.2);
